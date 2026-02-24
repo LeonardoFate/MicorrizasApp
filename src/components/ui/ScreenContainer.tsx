@@ -1,5 +1,6 @@
 import React from 'react';
 import { ScrollView, StyleSheet, ViewStyle } from 'react-native';
+import { THEME } from '../../utils/theme';
 
 interface Props {
   children: React.ReactNode;
@@ -17,10 +18,10 @@ export default function ScreenContainer({ children, style }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: THEME.bg,
   },
   content: {
-    padding: 16,
+    padding: THEME.spacing.lg,
     paddingBottom: 32,
   },
 });

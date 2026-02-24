@@ -3,11 +3,10 @@ import { View, Text, StyleSheet, useWindowDimensions, ScrollView } from 'react-n
 import { BarChart, PieChart } from 'react-native-gifted-charts';
 import ScreenContainer from '../../src/components/ui/ScreenContainer';
 import SectionCard from '../../src/components/ui/SectionCard';
-import { dataset } from '../../src/data/dataset';
 import { countByField, averageByGroup, rangeByGroup } from '../../src/utils/aggregations';
-import { FAMILY_COLORS, SPORE_COLOR_MAP } from '../../src/utils/colors';
+import { useDataset } from '../../src/context/DatasetContext';
+import { THEME, FAMILY_COLORS_SCI, SPORE_COLOR_MAP_SCI } from '../../src/utils/theme';
 
-// Short labels for families
 const SHORT_NAMES: Record<string, string> = {
   'Glomeraceae': 'Glomer.',
   'Gigasporaceae': 'Gigas.',
@@ -17,6 +16,7 @@ const SHORT_NAMES: Record<string, string> = {
 };
 
 export default function MorfologiaScreen() {
+  const { records: dataset } = useDataset();
   const { width } = useWindowDimensions();
   const colorCounts = useMemo(() => countByField(dataset, 'Espora_Color'), []);
   const avgDiameterByFamily = useMemo(
@@ -38,24 +38,24 @@ export default function MorfologiaScreen() {
   const diameterBarData = avgDiameterByFamily.map((item) => ({
     value: Math.round(item.value),
     label: SHORT_NAMES[item.label] || item.label.substring(0, 6),
-    frontColor: FAMILY_COLORS[item.label] || '#ccc',
+    frontColor: FAMILY_COLORS_SCI[item.label] || '#ccc',
   }));
 
   const thicknessBarData = avgThicknessByFamily.map((item) => ({
     value: item.value,
     label: SHORT_NAMES[item.label] || item.label.substring(0, 6),
-    frontColor: FAMILY_COLORS[item.label] || '#ccc',
+    frontColor: FAMILY_COLORS_SCI[item.label] || '#ccc',
   }));
 
   const colorPieData = colorCounts.map((item) => ({
     value: item.value,
-    color: SPORE_COLOR_MAP[item.label] || '#ccc',
+    color: SPORE_COLOR_MAP_SCI[item.label] || '#ccc',
     text: `${Math.round((item.value / dataset.length) * 100)}%`,
   }));
 
   return (
     <ScreenContainer>
-      <SectionCard title="Diametro Promedio de Espora (um)">
+      <SectionCard title="Diametro Promedio de Espora (um)" subtitle="Por familia taxonomica">
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={styles.chartCenter}>
             <BarChart
@@ -65,14 +65,14 @@ export default function MorfologiaScreen() {
               xAxisLabelTextStyle={styles.xLabel}
               yAxisTextStyle={styles.yLabel}
               noOfSections={4}
-              barBorderRadius={5}
+              barBorderRadius={4}
               showValuesAsTopLabel
               topLabelTextStyle={styles.topLabelText}
               isAnimated
               yAxisThickness={0}
               xAxisThickness={1}
-              xAxisColor="#e0e0e0"
-              rulesColor="#f0f0f0"
+              xAxisColor={THEME.border}
+              rulesColor={THEME.borderLight}
             />
           </View>
         </ScrollView>
@@ -89,13 +89,13 @@ export default function MorfologiaScreen() {
             .map((item) => (
               <View key={item.label} style={styles.rangeRow}>
                 <View style={styles.rangeCellWithDot}>
-                  <View style={[styles.rangeDot, { backgroundColor: FAMILY_COLORS[item.label] }]} />
+                  <View style={[styles.rangeDot, { backgroundColor: FAMILY_COLORS_SCI[item.label] }]} />
                   <Text style={styles.rangeCellText} numberOfLines={1}>
                     {SHORT_NAMES[item.label] || item.label.substring(0, 10)}
                   </Text>
                 </View>
                 <Text style={styles.rangeCellNum}>{Math.round(item.min)}</Text>
-                <Text style={[styles.rangeCellNum, { fontWeight: '700', color: '#333' }]}>
+                <Text style={[styles.rangeCellNum, { fontWeight: '700', color: THEME.textPrimary }]}>
                   {Math.round(item.avg)}
                 </Text>
                 <Text style={styles.rangeCellNum}>{Math.round(item.max)}</Text>
@@ -104,14 +104,14 @@ export default function MorfologiaScreen() {
         </View>
       </SectionCard>
 
-      <SectionCard title="Distribucion de Color de Espora">
+      <SectionCard title="Distribucion de Color de Espora" subtitle="Clasificacion cromatica">
         <View style={styles.chartCenter}>
           <PieChart
             data={colorPieData}
             donut
             radius={pieR}
             innerRadius={pieR / 2}
-            textColor="#333"
+            textColor={THEME.textPrimary}
             textSize={9}
             showTextBackground
             textBackgroundRadius={11}
@@ -124,9 +124,9 @@ export default function MorfologiaScreen() {
                 style={[
                   styles.legendDot,
                   {
-                    backgroundColor: SPORE_COLOR_MAP[item.label] || '#ccc',
+                    backgroundColor: SPORE_COLOR_MAP_SCI[item.label] || '#ccc',
                     borderWidth: item.label === 'Blanco-Amarillento' || item.label === 'Hialino' ? 1 : 0,
-                    borderColor: '#ccc',
+                    borderColor: THEME.border,
                   },
                 ]}
               />
@@ -138,7 +138,7 @@ export default function MorfologiaScreen() {
         </View>
       </SectionCard>
 
-      <SectionCard title="Grosor de Pared Promedio (um)">
+      <SectionCard title="Grosor de Pared Promedio (um)" subtitle="Por familia taxonomica">
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={styles.chartCenter}>
             <BarChart
@@ -148,14 +148,14 @@ export default function MorfologiaScreen() {
               xAxisLabelTextStyle={styles.xLabel}
               yAxisTextStyle={styles.yLabel}
               noOfSections={4}
-              barBorderRadius={5}
+              barBorderRadius={4}
               showValuesAsTopLabel
               topLabelTextStyle={styles.topLabelText}
               isAnimated
               yAxisThickness={0}
               xAxisThickness={1}
-              xAxisColor="#e0e0e0"
-              rulesColor="#f0f0f0"
+              xAxisColor={THEME.border}
+              rulesColor={THEME.borderLight}
             />
           </View>
         </ScrollView>
@@ -165,34 +165,34 @@ export default function MorfologiaScreen() {
 }
 
 const styles = StyleSheet.create({
-  chartCenter: { alignItems: 'center', paddingVertical: 8 },
-  xLabel: { fontSize: 7, color: '#888' },
-  yLabel: { fontSize: 9, color: '#aaa' },
-  topLabelText: { fontSize: 9, color: '#333', fontWeight: '700' },
-  legend: { marginTop: 10 },
+  chartCenter: { alignItems: 'center', paddingVertical: THEME.spacing.sm },
+  xLabel: { fontSize: 7, color: THEME.textMuted },
+  yLabel: { fontSize: THEME.fontSize.xs, color: THEME.textMuted },
+  topLabelText: { fontSize: THEME.fontSize.xs, color: THEME.textPrimary, fontWeight: '700' },
+  legend: { marginTop: THEME.spacing.md },
   legendItem: { flexDirection: 'row', alignItems: 'center', marginBottom: 5 },
   legendDot: { width: 10, height: 10, borderRadius: 5, marginRight: 8 },
-  legendText: { fontSize: 12, color: '#555' },
+  legendText: { fontSize: THEME.fontSize.sm, color: THEME.textSecondary },
   rangeTable: { marginTop: 14 },
   rangeHeader: {
     flexDirection: 'row',
     borderBottomWidth: 1.5,
-    borderBottomColor: '#e0e0e0',
+    borderBottomColor: THEME.border,
     paddingBottom: 6,
     marginBottom: 2,
     alignItems: 'center',
   },
-  rangeHeaderText: { fontWeight: '700', color: '#444', fontSize: 11 },
+  rangeHeaderText: { fontWeight: '700', color: THEME.textSecondary, fontSize: THEME.fontSize.sm },
   rangeRow: {
     flexDirection: 'row',
     paddingVertical: 6,
     borderBottomWidth: 0.5,
-    borderBottomColor: '#f0f0f0',
+    borderBottomColor: THEME.borderLight,
     alignItems: 'center',
   },
-  rangeCell: { flex: 2.5, fontSize: 11, color: '#555' },
+  rangeCell: { flex: 2.5, fontSize: THEME.fontSize.sm, color: THEME.textSecondary },
   rangeCellWithDot: { flex: 2.5, flexDirection: 'row', alignItems: 'center' },
   rangeDot: { width: 8, height: 8, borderRadius: 4, marginRight: 6 },
-  rangeCellText: { fontSize: 11, color: '#555', flex: 1 },
-  rangeCellNum: { flex: 1, fontSize: 11, color: '#777', textAlign: 'center' },
+  rangeCellText: { fontSize: THEME.fontSize.sm, color: THEME.textSecondary, flex: 1 },
+  rangeCellNum: { flex: 1, fontSize: THEME.fontSize.sm, color: THEME.textMuted, textAlign: 'center' },
 });

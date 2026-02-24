@@ -3,23 +3,25 @@ import { View, Text, StyleSheet, useWindowDimensions, ScrollView } from 'react-n
 import { BarChart, PieChart } from 'react-native-gifted-charts';
 import ScreenContainer from '../../src/components/ui/ScreenContainer';
 import SectionCard from '../../src/components/ui/SectionCard';
-import { dataset } from '../../src/data/dataset';
 import { countByField } from '../../src/utils/aggregations';
-import { FAMILY_COLORS } from '../../src/utils/colors';
+import { useDataset } from '../../src/context/DatasetContext';
+import { THEME, FAMILY_COLORS_SCI } from '../../src/utils/theme';
 
 const SPECIES_COLORS = [
-  '#2196F3', '#FF9800', '#4CAF50', '#9C27B0', '#F44336', '#00BCD4', '#795548',
+  THEME.chart.blue, THEME.chart.orange, THEME.chart.green,
+  THEME.chart.purple, THEME.chart.red, THEME.chart.teal, THEME.chart.brown,
 ];
 
 export default function TaxonomiaScreen() {
+  const { records: dataset } = useDataset();
   const { width } = useWindowDimensions();
-  const familyCounts = useMemo(() => countByField(dataset, 'Familia_Objetivo'), []);
-  const speciesCounts = useMemo(() => countByField(dataset, 'Especie'), []);
+  const familyCounts = useMemo(() => countByField(dataset, 'Familia_Objetivo'), [dataset]);
+  const speciesCounts = useMemo(() => countByField(dataset, 'Especie'), [dataset]);
 
   const familyBarData = familyCounts.map((item) => ({
     value: item.value,
     label: item.label.substring(0, 6),
-    frontColor: FAMILY_COLORS[item.label] || '#ccc',
+    frontColor: FAMILY_COLORS_SCI[item.label] || '#ccc',
   }));
 
   const speciesBarData = speciesCounts.map((item, i) => ({
@@ -30,7 +32,7 @@ export default function TaxonomiaScreen() {
 
   const donutData = familyCounts.map((item) => ({
     value: item.value,
-    color: FAMILY_COLORS[item.label] || '#ccc',
+    color: FAMILY_COLORS_SCI[item.label] || '#ccc',
     text: `${Math.round((item.value / dataset.length) * 100)}%`,
   }));
 
@@ -39,7 +41,7 @@ export default function TaxonomiaScreen() {
 
   return (
     <ScreenContainer>
-      <SectionCard title="Registros por Familia">
+      <SectionCard title="Registros por Familia" subtitle="Distribucion taxonomica">
         <View style={styles.chartCenter}>
           <BarChart
             data={familyBarData}
@@ -48,19 +50,19 @@ export default function TaxonomiaScreen() {
             xAxisLabelTextStyle={styles.xLabel}
             yAxisTextStyle={styles.yLabel}
             noOfSections={4}
-            barBorderRadius={5}
+            barBorderRadius={4}
             showValuesAsTopLabel
             topLabelTextStyle={styles.topLabelText}
             isAnimated
             yAxisThickness={0}
             xAxisThickness={1}
-            xAxisColor="#e0e0e0"
-            rulesColor="#f0f0f0"
+            xAxisColor={THEME.border}
+            rulesColor={THEME.borderLight}
           />
         </View>
       </SectionCard>
 
-      <SectionCard title="Registros por Especie">
+      <SectionCard title="Registros por Especie" subtitle="7 especies identificadas">
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={styles.chartCenter}>
             <BarChart
@@ -70,14 +72,14 @@ export default function TaxonomiaScreen() {
               xAxisLabelTextStyle={styles.xLabelSmall}
               yAxisTextStyle={styles.yLabel}
               noOfSections={4}
-              barBorderRadius={5}
+              barBorderRadius={4}
               showValuesAsTopLabel
               topLabelTextStyle={styles.topLabelText}
               isAnimated
               yAxisThickness={0}
               xAxisThickness={1}
-              xAxisColor="#e0e0e0"
-              rulesColor="#f0f0f0"
+              xAxisColor={THEME.border}
+              rulesColor={THEME.borderLight}
             />
           </View>
         </ScrollView>
@@ -93,23 +95,23 @@ export default function TaxonomiaScreen() {
         </View>
       </SectionCard>
 
-      <SectionCard title="Proporciones de Familia">
+      <SectionCard title="Proporciones de Familia" subtitle="Distribucion porcentual">
         <View style={styles.chartCenter}>
           <PieChart
             data={donutData}
             donut
-            radius={Math.min(width * 0.28, 110)}
-            innerRadius={Math.min(width * 0.14, 55)}
-            textColor="#333"
-            textSize={10}
+            radius={Math.min(width * 0.26, 100)}
+            innerRadius={Math.min(width * 0.13, 50)}
+            textColor={THEME.textPrimary}
+            textSize={9}
             showTextBackground
-            textBackgroundRadius={12}
+            textBackgroundRadius={11}
           />
         </View>
         <View style={styles.legend}>
           {familyCounts.map((item) => (
             <View key={item.label} style={styles.legendItem}>
-              <View style={[styles.legendDot, { backgroundColor: FAMILY_COLORS[item.label] }]} />
+              <View style={[styles.legendDot, { backgroundColor: FAMILY_COLORS_SCI[item.label] }]} />
               <Text style={styles.legendText}>
                 {item.label} ({item.value} - {Math.round((item.value / dataset.length) * 100)}%)
               </Text>
@@ -122,13 +124,13 @@ export default function TaxonomiaScreen() {
 }
 
 const styles = StyleSheet.create({
-  chartCenter: { alignItems: 'center', paddingVertical: 8 },
-  xLabel: { fontSize: 8, color: '#888' },
-  xLabelSmall: { fontSize: 7, color: '#888' },
-  yLabel: { fontSize: 9, color: '#aaa' },
-  topLabelText: { fontSize: 9, color: '#333', fontWeight: '700' },
-  legend: { marginTop: 10 },
+  chartCenter: { alignItems: 'center', paddingVertical: THEME.spacing.sm },
+  xLabel: { fontSize: THEME.fontSize.xs - 1, color: THEME.textMuted },
+  xLabelSmall: { fontSize: 7, color: THEME.textMuted },
+  yLabel: { fontSize: THEME.fontSize.xs, color: THEME.textMuted },
+  topLabelText: { fontSize: THEME.fontSize.xs, color: THEME.textPrimary, fontWeight: '700' },
+  legend: { marginTop: THEME.spacing.md },
   legendItem: { flexDirection: 'row', alignItems: 'center', marginBottom: 5 },
   legendDot: { width: 10, height: 10, borderRadius: 5, marginRight: 8 },
-  legendText: { fontSize: 12, color: '#555', flex: 1 },
+  legendText: { fontSize: THEME.fontSize.sm, color: THEME.textSecondary, flex: 1 },
 });

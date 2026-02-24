@@ -1,11 +1,12 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { View, Text, StyleSheet, useWindowDimensions, Pressable, Platform } from 'react-native';
 import MapView, { Marker, Callout, Circle, PROVIDER_GOOGLE } from 'react-native-maps';
-import { dataset } from '../../src/data/dataset';
 import { MicorrizaRecord } from '../../src/data/types';
-import { FAMILY_COLORS, FAMILY_LIST, HABITAT_COLORS } from '../../src/utils/colors';
+import { useDataset } from '../../src/context/DatasetContext';
+import { THEME, FAMILY_COLORS_SCI, HABITAT_COLORS_SCI } from '../../src/utils/theme';
 import { countByField } from '../../src/utils/aggregations';
 
+const FAMILY_LIST = Object.keys(FAMILY_COLORS_SCI);
 const HABITATS = ['Todos', 'Bosque', 'Cultivo', 'Pastizal'];
 
 const INITIAL_REGION = {
@@ -15,16 +16,8 @@ const INITIAL_REGION = {
   longitudeDelta: 45,
 };
 
-// Map family colors to marker pin colors (closest available)
-const MARKER_HUE: Record<string, number> = {
-  'Glomeraceae': 210,        // blue
-  'Gigasporaceae': 30,       // orange
-  'Acaulosporaceae': 120,    // green
-  'Diversisporaceae': 280,   // purple
-  'Claroideoglomeraceae': 0, // red
-};
-
 export default function MapaScreen() {
+  const { records: dataset } = useDataset();
   const { width, height } = useWindowDimensions();
   const mapRef = useRef<MapView>(null);
 
@@ -38,7 +31,6 @@ export default function MapaScreen() {
     return data;
   }, [selectedFamily, selectedHabitat]);
 
-  // Sample points for performance (max ~500 markers)
   const sampleRate = useMemo(() => Math.max(1, Math.ceil(filteredData.length / 500)), [filteredData.length]);
   const points = useMemo(() => {
     return filteredData.filter((_, i) => i % sampleRate === 0);
@@ -52,7 +44,6 @@ export default function MapaScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Map */}
       <MapView
         ref={mapRef}
         style={styles.map}
@@ -63,7 +54,7 @@ export default function MapaScreen() {
           <Marker
             key={i}
             coordinate={{ latitude: r.Latitud, longitude: r.Longitud }}
-            pinColor={FAMILY_COLORS[r.Familia_Objetivo] || '#999'}
+            pinColor={FAMILY_COLORS_SCI[r.Familia_Objetivo] || '#999'}
             tracksViewChanges={false}
           >
             <Callout style={styles.callout}>
@@ -103,14 +94,13 @@ export default function MapaScreen() {
 
       {/* Overlay controls */}
       <View style={styles.overlay}>
-        {/* Family filters */}
         <View style={styles.filterSection}>
           <Text style={styles.filterTitle}>FAMILIA</Text>
           <View style={styles.filters}>
             <FilterChip
               label="Todos"
               active={!selectedFamily}
-              color="#666"
+              color={THEME.textSecondary}
               onPress={() => setSelectedFamily(null)}
             />
             {FAMILY_LIST.map((f) => (
@@ -118,14 +108,13 @@ export default function MapaScreen() {
                 key={f}
                 label={f.substring(0, 7)}
                 active={selectedFamily === f}
-                color={FAMILY_COLORS[f]}
+                color={FAMILY_COLORS_SCI[f]}
                 onPress={() => setSelectedFamily(selectedFamily === f ? null : f)}
               />
             ))}
           </View>
         </View>
 
-        {/* Habitat filters */}
         <View style={styles.filterSection}>
           <Text style={styles.filterTitle}>HABITAT</Text>
           <View style={styles.filters}>
@@ -134,7 +123,7 @@ export default function MapaScreen() {
                 key={h}
                 label={h}
                 active={selectedHabitat === h}
-                color={h === 'Todos' ? '#666' : HABITAT_COLORS[h] || '#666'}
+                color={h === 'Todos' ? THEME.textSecondary : HABITAT_COLORS_SCI[h] || THEME.textSecondary}
                 onPress={() => setSelectedHabitat(h)}
               />
             ))}
@@ -155,7 +144,7 @@ export default function MapaScreen() {
               if (count === 0) return null;
               return (
                 <View key={f} style={styles.legendItem}>
-                  <View style={[styles.legendDot, { backgroundColor: FAMILY_COLORS[f] }]} />
+                  <View style={[styles.legendDot, { backgroundColor: FAMILY_COLORS_SCI[f] }]} />
                   <Text style={styles.legendText}>{count}</Text>
                 </View>
               );
@@ -214,22 +203,19 @@ const styles = StyleSheet.create({
     top: 8,
     left: 8,
     right: 8,
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    borderRadius: 12,
-    padding: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-    elevation: 4,
+    backgroundColor: 'rgba(255,255,255,0.95)',
+    borderRadius: THEME.radius.md,
+    padding: THEME.spacing.md,
+    borderWidth: 1,
+    borderColor: THEME.border,
   },
   filterSection: {
     marginBottom: 4,
   },
   filterTitle: {
-    fontSize: 9,
+    fontSize: THEME.fontSize.xs,
     fontWeight: '700',
-    color: '#aaa',
+    color: THEME.textMuted,
     letterSpacing: 1,
     marginBottom: 4,
   },
@@ -245,7 +231,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   chipText: {
-    fontSize: 9,
+    fontSize: THEME.fontSize.xs,
     fontWeight: '700',
   },
   callout: {
@@ -255,18 +241,19 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   calloutSpecies: {
-    fontSize: 13,
+    fontSize: THEME.fontSize.base,
     fontWeight: '700',
-    color: '#2c3e50',
+    color: THEME.primary,
   },
   calloutFamily: {
-    fontSize: 11,
-    color: '#888',
+    fontSize: THEME.fontSize.sm,
+    color: THEME.textMuted,
+    fontStyle: 'italic',
     marginBottom: 2,
   },
   calloutDivider: {
     height: 1,
-    backgroundColor: '#eee',
+    backgroundColor: THEME.border,
     marginVertical: 4,
   },
   calloutRow: {
@@ -275,13 +262,15 @@ const styles = StyleSheet.create({
     paddingVertical: 1,
   },
   calloutLabel: {
-    fontSize: 10,
-    color: '#999',
+    fontSize: THEME.fontSize.xs,
+    color: THEME.textMuted,
     fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.3,
   },
   calloutValue: {
-    fontSize: 10,
-    color: '#444',
+    fontSize: THEME.fontSize.xs,
+    color: THEME.textPrimary,
     fontWeight: '600',
   },
   bottomBar: {
@@ -289,20 +278,20 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: 'rgba(255,255,255,0.95)',
+    backgroundColor: 'rgba(255,255,255,0.97)',
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderTopWidth: 0.5,
-    borderTopColor: '#ddd',
+    paddingHorizontal: THEME.spacing.md,
+    paddingVertical: THEME.spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: THEME.border,
   },
   bottomStats: {
     flex: 1,
   },
   bottomCount: {
-    fontSize: 11,
-    color: '#666',
+    fontSize: THEME.fontSize.sm,
+    color: THEME.textSecondary,
     fontWeight: '600',
   },
   legendRow: {
@@ -321,19 +310,19 @@ const styles = StyleSheet.create({
     marginRight: 3,
   },
   legendText: {
-    fontSize: 9,
-    color: '#888',
+    fontSize: THEME.fontSize.xs,
+    color: THEME.textMuted,
     fontWeight: '600',
   },
   resetBtn: {
-    backgroundColor: '#2196F3',
+    backgroundColor: THEME.accent,
     paddingHorizontal: 14,
     paddingVertical: 6,
     borderRadius: 16,
   },
   resetBtnText: {
-    color: '#fff',
-    fontSize: 11,
+    color: THEME.textOnDark,
+    fontSize: THEME.fontSize.sm,
     fontWeight: '700',
   },
 });

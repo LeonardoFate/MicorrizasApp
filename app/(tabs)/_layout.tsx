@@ -3,26 +3,27 @@ import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { Tabs } from 'expo-router';
 
 function TabBarIcon(props: { name: React.ComponentProps<typeof FontAwesome>['name']; color: string }) {
-  return <FontAwesome size={20} style={{ marginBottom: -2 }} {...props} />;
+  return <FontAwesome size={18} style={{ marginBottom: -2 }} {...props} />;
 }
 
 export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: '#2196F3',
-        tabBarInactiveTintColor: '#aaa',
+        tabBarActiveTintColor: '#00897B',
+        tabBarInactiveTintColor: '#8E95A9',
         tabBarStyle: {
           paddingBottom: 6,
           paddingTop: 4,
-          height: 58,
-          borderTopWidth: 0.5,
-          borderTopColor: '#ddd',
+          height: 56,
+          backgroundColor: '#FFFFFF',
+          borderTopWidth: 1,
+          borderTopColor: '#E2E6EE',
         },
-        tabBarLabelStyle: { fontSize: 9, fontWeight: '600' },
-        headerStyle: { backgroundColor: '#2196F3' },
-        headerTintColor: '#fff',
-        headerTitleStyle: { fontWeight: '700', fontSize: 17 },
+        tabBarLabelStyle: { fontSize: 9, fontWeight: '600', letterSpacing: 0.3 },
+        headerStyle: { backgroundColor: '#1B2A4A' },
+        headerTintColor: '#FFFFFF',
+        headerTitleStyle: { fontWeight: '700', fontSize: 16, letterSpacing: -0.3 },
       }}>
       <Tabs.Screen
         name="index"

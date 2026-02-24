@@ -4,30 +4,31 @@ import { PieChart, BarChart } from 'react-native-gifted-charts';
 import ScreenContainer from '../../src/components/ui/ScreenContainer';
 import SectionCard from '../../src/components/ui/SectionCard';
 import StatCard from '../../src/components/ui/StatCard';
-import { dataset } from '../../src/data/dataset';
 import { countByField } from '../../src/utils/aggregations';
-import { FAMILY_COLORS, HABITAT_COLORS } from '../../src/utils/colors';
+import { useDataset } from '../../src/context/DatasetContext';
+import { THEME, FAMILY_COLORS_SCI, HABITAT_COLORS_SCI } from '../../src/utils/theme';
 
 export default function DashboardScreen() {
+  const { records: dataset } = useDataset();
   const { width } = useWindowDimensions();
   const chartWidth = Math.min(width - 80, 320);
 
-  const familyCounts = useMemo(() => countByField(dataset, 'Familia_Objetivo'), []);
-  const habitatCounts = useMemo(() => countByField(dataset, 'Habitat'), []);
-  const speciesCount = useMemo(() => new Set(dataset.map((r) => r.Especie)).size, []);
+  const familyCounts = useMemo(() => countByField(dataset, 'Familia_Objetivo'), [dataset]);
+  const habitatCounts = useMemo(() => countByField(dataset, 'Habitat'), [dataset]);
+  const speciesCount = useMemo(() => new Set(dataset.map((r) => r.Especie)).size, [dataset]);
   const altitudes = useMemo(() => dataset.map((r) => r.Altitud), []);
   const maxAlt = Math.round(Math.max(...altitudes));
 
   const pieData = familyCounts.map((item) => ({
     value: item.value,
-    color: FAMILY_COLORS[item.label] || '#ccc',
+    color: FAMILY_COLORS_SCI[item.label] || '#ccc',
     text: `${Math.round((item.value / dataset.length) * 100)}%`,
   }));
 
   const barData = habitatCounts.map((item) => ({
     value: item.value,
     label: item.label,
-    frontColor: HABITAT_COLORS[item.label] || '#ccc',
+    frontColor: HABITAT_COLORS_SCI[item.label] || '#ccc',
   }));
 
   const barW = Math.max(Math.floor((chartWidth - 60) / 3 - 16), 30);
@@ -39,32 +40,32 @@ export default function DashboardScreen() {
 
       <View style={styles.statsGrid}>
         <View style={styles.statsRow}>
-          <StatCard label="Registros" value={dataset.length} color="#2196F3" />
-          <StatCard label="Especies" value={speciesCount} color="#FF9800" />
+          <StatCard label="Registros" value={dataset.length} unit="n" color={THEME.chart.blue} />
+          <StatCard label="Especies" value={speciesCount} unit="spp" color={THEME.chart.orange} />
         </View>
         <View style={styles.statsRow}>
-          <StatCard label="Familias" value={familyCounts.length} color="#4CAF50" />
-          <StatCard label="Alt. Max" value={`${maxAlt}m`} color="#9C27B0" />
+          <StatCard label="Familias" value={familyCounts.length} color={THEME.chart.green} />
+          <StatCard label="Alt. Max" value={maxAlt} unit="m" color={THEME.chart.purple} />
         </View>
       </View>
 
-      <SectionCard title="Distribucion por Familia">
+      <SectionCard title="Distribucion por Familia" subtitle="Proporciones relativas">
         <View style={styles.chartCenter}>
           <PieChart
             data={pieData}
             donut
-            radius={Math.min(width * 0.28, 110)}
-            innerRadius={Math.min(width * 0.14, 55)}
-            textColor="#333"
-            textSize={10}
+            radius={Math.min(width * 0.26, 100)}
+            innerRadius={Math.min(width * 0.13, 50)}
+            textColor={THEME.textPrimary}
+            textSize={9}
             showTextBackground
-            textBackgroundRadius={12}
+            textBackgroundRadius={11}
           />
         </View>
         <View style={styles.legend}>
           {familyCounts.map((item) => (
             <View key={item.label} style={styles.legendItem}>
-              <View style={[styles.legendDot, { backgroundColor: FAMILY_COLORS[item.label] }]} />
+              <View style={[styles.legendDot, { backgroundColor: FAMILY_COLORS_SCI[item.label] }]} />
               <Text style={styles.legendText}>
                 {item.label} ({item.value})
               </Text>
@@ -73,7 +74,7 @@ export default function DashboardScreen() {
         </View>
       </SectionCard>
 
-      <SectionCard title="Distribucion por Habitat">
+      <SectionCard title="Distribucion por Habitat" subtitle="Conteo de registros">
         <View style={styles.chartCenter}>
           <BarChart
             data={barData}
@@ -82,14 +83,14 @@ export default function DashboardScreen() {
             xAxisLabelTextStyle={styles.xLabel}
             yAxisTextStyle={styles.yLabel}
             noOfSections={4}
-            barBorderRadius={6}
+            barBorderRadius={4}
             showValuesAsTopLabel
             topLabelTextStyle={styles.topLabelText}
             isAnimated
             yAxisThickness={0}
             xAxisThickness={1}
-            xAxisColor="#e0e0e0"
-            rulesColor="#f0f0f0"
+            xAxisColor={THEME.border}
+            rulesColor={THEME.borderLight}
           />
         </View>
       </SectionCard>
@@ -99,29 +100,31 @@ export default function DashboardScreen() {
 
 const styles = StyleSheet.create({
   header: {
-    fontSize: 22,
+    fontSize: THEME.fontSize.xl,
     fontWeight: '800',
-    color: '#1a1a2e',
+    color: THEME.textPrimary,
     marginBottom: 2,
+    letterSpacing: -0.5,
   },
   subtitle: {
-    fontSize: 13,
-    color: '#888',
-    marginBottom: 14,
+    fontSize: THEME.fontSize.base,
+    color: THEME.textMuted,
+    marginBottom: THEME.spacing.lg,
+    fontStyle: 'italic',
   },
   statsGrid: {
-    marginBottom: 14,
-    gap: 8,
+    marginBottom: THEME.spacing.lg,
+    gap: THEME.spacing.sm,
   },
   statsRow: {
     flexDirection: 'row',
   },
   chartCenter: {
     alignItems: 'center',
-    paddingVertical: 8,
+    paddingVertical: THEME.spacing.sm,
   },
   legend: {
-    marginTop: 10,
+    marginTop: THEME.spacing.md,
   },
   legendItem: {
     flexDirection: 'row',
@@ -135,20 +138,20 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   legendText: {
-    fontSize: 12,
-    color: '#555',
+    fontSize: THEME.fontSize.sm,
+    color: THEME.textSecondary,
   },
   xLabel: {
-    fontSize: 10,
-    color: '#888',
+    fontSize: THEME.fontSize.xs,
+    color: THEME.textMuted,
   },
   yLabel: {
-    fontSize: 9,
-    color: '#aaa',
+    fontSize: THEME.fontSize.xs,
+    color: THEME.textMuted,
   },
   topLabelText: {
-    fontSize: 10,
-    color: '#333',
+    fontSize: THEME.fontSize.xs,
+    color: THEME.textPrimary,
     fontWeight: '700',
   },
 });

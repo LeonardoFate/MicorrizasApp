@@ -4,6 +4,7 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
+import { DatasetProvider } from '../src/context/DatasetContext';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -17,8 +18,10 @@ const theme = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
-    primary: '#2196F3',
-    background: '#f5f5f5',
+    primary: '#1B2A4A',
+    background: '#F7F8FA',
+    card: '#FFFFFF',
+    border: '#E2E6EE',
   },
 };
 
@@ -43,10 +46,12 @@ export default function RootLayout() {
   }
 
   return (
-    <ThemeProvider value={theme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      </Stack>
-    </ThemeProvider>
+    <DatasetProvider>
+      <ThemeProvider value={theme}>
+        <Stack>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        </Stack>
+      </ThemeProvider>
+    </DatasetProvider>
   );
 }

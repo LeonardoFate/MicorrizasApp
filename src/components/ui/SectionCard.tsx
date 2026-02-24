@@ -1,17 +1,24 @@
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle } from 'react-native';
+import { THEME } from '../../utils/theme';
 
 interface Props {
   title: string;
+  subtitle?: string;
   children: React.ReactNode;
   style?: ViewStyle;
 }
 
-export default function SectionCard({ title, children, style }: Props) {
+export default function SectionCard({ title, subtitle, children, style }: Props) {
   return (
     <View style={[styles.card, style]}>
-      <Text style={styles.title}>{title}</Text>
-      <View style={styles.divider} />
+      <View style={styles.header}>
+        <View style={styles.headerBar} />
+        <View>
+          <Text style={styles.title}>{title}</Text>
+          {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+        </View>
+      </View>
       {children}
     </View>
   );
@@ -19,24 +26,37 @@ export default function SectionCard({ title, children, style }: Props) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#fff',
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 14,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
+    backgroundColor: THEME.bgCard,
+    borderRadius: THEME.radius.md,
+    padding: THEME.spacing.lg,
+    marginBottom: THEME.spacing.md,
+    borderWidth: 1,
+    borderColor: THEME.border,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: THEME.spacing.md,
+  },
+  headerBar: {
+    width: 3,
+    height: 18,
+    backgroundColor: THEME.accent,
+    borderRadius: 2,
+    marginRight: THEME.spacing.sm,
+    marginTop: 1,
   },
   title: {
-    fontSize: 14,
+    fontSize: THEME.fontSize.base,
     fontWeight: '700',
-    color: '#2c3e50',
+    color: THEME.textPrimary,
+    letterSpacing: -0.2,
   },
-  divider: {
-    height: 1,
-    backgroundColor: '#f0f0f0',
-    marginVertical: 10,
+  subtitle: {
+    fontSize: THEME.fontSize.xs,
+    color: THEME.textMuted,
+    marginTop: 2,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
 });
